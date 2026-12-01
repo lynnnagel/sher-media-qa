@@ -62,9 +62,14 @@ def test_contact_form_accepts_valid_input(page, block_submissions):
 
 def test_shop_signup_rejects_invalid_email(page, block_submissions):
     page.goto(url("/shop/"), wait_until="load")
-    form = page.locator("form.mailpoet_form").first
-    form.scroll_into_view_if_needed()
-    assert form.is_visible(), "shop signup form not visible"
+
+    # The signup form lives in a popup that opens from the "עדכנו אותי" button
+    page.locator(".soon-btn").first.click()
+    popup = page.locator("#sherNp.open")
+    popup.wait_for(state="visible", timeout=3000)
+
+    form = popup.locator("form.mailpoet_form").first
+    assert form.is_visible(), "shop signup form not visible after opening the popup"
 
     email = form.locator("input[type=email][required]").first
     email.fill("not-an-email")
